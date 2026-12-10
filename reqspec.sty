@@ -1,56 +1,56 @@
-%% reqspec.sty -- requirement tagging and traceability for spec-driven papers
-%% Internal package, v0.3. Maintained by the gateway documentation team.
-%%
-%% Usage:
-%%   \req{key}{Short title}{Full requirement text}
-%%       Numbers the requirement (SR-1, SR-2, ...), prints it, and records it
-%%       for the traceability table.
-%%   \reqtag{key}
-%%       Prints the bold ID of a requirement, e.g. in headings or captions.
-%%   \reqtracetable
-%%       Prints the traceability table (ID, short title, section).
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{reqspec}[2026/10/14 v0.3 requirement tagging and traceability]
-
-\newcounter{req}
-\newcommand{\reqprefix}{SR}
-\renewcommand{\thereq}{\reqprefix-\arabic{req}}
-
-% ---------------------------------------------------------------
-% Requirement definition
-% ---------------------------------------------------------------
-\newcommand{\req}[3]{%
-  \refstepcounter{req}\label{req:#1}%
-  \par\smallskip\noindent
-  \textbf{\thereq\ (#2).}~#3%
-  \reqspec@record{#2}%
-  \par\smallskip}
-
-% ---------------------------------------------------------------
-% Inline tag, used in running text, headings and captions.
-% Remembers the last tag printed so the rule engine section can
-% refer back to it with \lastreq.
-% ---------------------------------------------------------------
-\providecommand\texorpdfstring[2]{#1}
-\DeclareRobustCommand\reqtag[1]{%
-  \texorpdfstring{\gdef\reqspec@last{#1}\textbf{\ref{req:#1}}}{\getrefnumber{req:#1}}}
-\def\lastreq{\ref{req:\reqspec@last}}
-
-% ---------------------------------------------------------------
-% Traceability table
-% ---------------------------------------------------------------
-\def\reqspec@rows{}
-\def\reqspec@record#1{%
-  \xdef\reqspec@rows{\reqspec@rows\thereq & #1 & \thesection \\}%
-  \g@addto@macro\reqspec@rows{\thereq & #1 & \thesection \\}}
-
-\newcommand{\reqtracetable}{%
-  \begin{tabular}{lll}
-    \hline
-    \textbf{ID} & \textbf{Requirement} & \textbf{Sec.} \\
-    \hline
-    \reqspec@rows
-    \hline
-  \end{tabular}}
-
-\endinput
+name
+:
+Build paper
+on
+:
+push
+:
+pull_request
+:
+jobs
+:
+build
+:
+runs-on
+:
+ubuntu-latest
+steps
+:
+-
+uses
+:
+actions/checkout@v4
+-
+name
+:
+Install LaTeX
+run
+:
+|
+sudo apt-get update
+sudo apt-get install -y texlive-latex-extra texlive-science texlive-fonts-recommended
+-
+name
+:
+Build PDF
+run
+:
+latexmk -pdf -interaction=nonstopmode -halt-on-error conference_101719.tex
+-
+name
+:
+Upload PDF
+if
+:
+always()
+uses
+:
+actions/upload-artifact@v4
+with
+:
+name
+:
+paper
+path
+:
+conference_101719.pdf

@@ -1,0 +1,50 @@
+\section{Evaluation}\label{sec:eval}
+
+Every requirement in the SRS has a verification method: test, measurement, inspection or analysis. This section reports the measurements. Inspection and analysis results are summarised in the traceability table in Section~\ref{sec:trace}.
+
+\subsection{Test Setup}
+
+The test bench consists of the gateway under test, a sensor simulator, a local MQTT broker and a PTP grandmaster. The sensor simulator is an FPGA board that emulates up to 256 sensors on the field bus and stamps each emitted sample with its own hardware clock, which is synchronised to the same grandmaster as the gateway. End-to-end latency is the difference between the simulator's emission time and the time the broker receives the corresponding message, corrected for the measured network delay between the gateway and the broker. Unless stated otherwise, all results use the nominal load defined in the SRS: 64 vibration channels at 1~kHz and 192 thermal and pressure channels at 10~Hz.
+
+\subsection{Latency (\reqtag{lat}, \reqtag{alarm})}
+
+Fig.~\ref{fig:latency} shows the cumulative distribution of end-to-end latency for three configurations: the baseline prototype, the prototype with core isolation and pinning, and the final design with pinning and uplink batching. The baseline has a median of 14.0~ms and a 99th percentile of 41.7~ms, so it fails SR-3. Pinning alone brings the 99th percentile down to 21.3~ms, just outside the limit. Adding batching gives a median of 7.2~ms and a 99th percentile of 11.4~ms, comfortably within the 20~ms requirement.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/latency_cdf.pdf}
+\caption{Cumulative distribution of end-to-end latency for the baseline, pinned and final configurations, measured over 4000 samples each. The dashed line marks the 20~ms limit of SR-3.}
+\label{fig:latency}
+\end{figure}
+
+Alarm latency was measured separately by injecting threshold violations from the simulator and recording the time at which the local alarm output changed state. Over 10\,000 injected violations, the maximum alarm latency was 38~ms and the 99th percentile was 21~ms, against the 100~ms limit of SR-4. The same test was repeated with the uplink disconnected, with no measurable difference, which confirms that the alarm path does not depend on the network.
+
+\subsection{Throughput and Overload}
+
+Fig.~\ref{fig:throughput} shows sustained message throughput as the number of connected sensors increases. Throughput scales linearly up to 192 sensors and reaches 9.8k messages per second at 256 sensors, the nominal load. Beyond that point the gateway begins to shed thermal and pressure aggregates, as SR-18 requires. In an overload test at 150\% of nominal load, no vibration samples and no alarms were lost, while 31\% of thermal and pressure aggregates were shed.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/throughput.pdf}
+\caption{Sustained throughput against the number of connected sensors. The dashed line shows the offered load.}
+\label{fig:throughput}
+\end{figure}
+
+\subsection{Memory and Soak Stability (\reqtag{mem}, \reqtag{soak})}
+
+Fig.~\ref{fig:memory} shows resident memory over a 72-hour soak test at nominal load. Memory starts at 310~MB and grows logarithmically, reaching 336~MB at the end of the test. The growth is caused by the TLS session cache and the rule engine's de-duplication table, both of which are bounded. Total growth over 72 hours is 8.4\%, inside the 10\% allowed by SR-17, and the peak stays well below the 400~MB ceiling of SR-15. The 99th-percentile latency measured in each hour of the soak never exceeded 12.9~ms.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/memory_soak.pdf}
+\caption{Resident memory of all gateway processes during the 72-hour soak test. The dashed line marks the 400~MB ceiling of SR-15.}
+\label{fig:memory}
+\end{figure}
+
+\subsection{Summary of Measured Requirements}
+
+Table~\ref{tab:results} summarises all requirements that were verified by test or measurement. Of the 24 requirements, 15 were verified this way; the remaining nine were verified by inspection or analysis.
+
+\input{tables/results}
+
+Two results need comment. SR-6 passed only during the periods when the plant's PTP grandmaster was reachable; during a planned network maintenance window the gateway clock drifted by 410~\textmu s over two hours. The requirement is worded ``while the network is available'', so it formally passes, but we have recommended a holdover oscillator for the production hardware. SR-1 recorded two dropped samples in one hour on a single channel during the overload test, which is outside the specification but also outside the nominal load the requirement refers to.

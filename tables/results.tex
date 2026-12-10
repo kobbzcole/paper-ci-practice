@@ -1,0 +1,27 @@
+\begin{table}[h]
+\caption{Measured Results for Requirements Verified by Test}
+\label{tab:results}
+\centering
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Limit} & \textbf{Measured} & \textbf{Result} \\
+\hline
+SR-1 & Sampling rate & 1 drop/h/channel & 0 drops/h (nominal) & Pass \\
+SR-2 & Timestamp accuracy & 50 \textmu s & 18 \textmu s max & Pass \\
+SR-3 & End-to-end latency & 20 ms (p99) & 11.4 ms (p99) & Pass \\
+SR-4 & Alarm latency & 100 ms & 38 ms max & Pass \\
+SR-5 & Publication jitter & 2 ms (std. dev.) & 0.6 ms & Pass \\
+SR-6 & Clock synchronisation & 100 \textmu s & 22 \textmu s (network up) & Pass* \\
+SR-7 & Threshold rules & all samples & all samples & Pass \\
+SR-8 & Rate-of-change rules & 10 ms--10 s & 10 ms--10 s & Pass \\
+SR-9 & Invalid samples & no alarms & 0 false alarms & Pass \\
+SR-10 & Alarm debounce & 3 samples & 3 samples & Pass \\
+SR-13 & Outage buffering & 30 min & 52 min & Pass \\
+SR-14 & Power-loss behaviour & 5 s & 1 s & Pass \\
+SR-15 & Memory ceiling & 400 MB & 336 MB peak & Pass \\
+SR-16 & Watchdog recovery & 5 s & 2.3 s max & Pass \\
+SR-17 & Soak stability & 72 h, 10\% & 72 h, 8.4\% & Pass \\
+\hline
+\multicolumn{5}{l}{*Passes only while the grandmaster clock is reachable; see text.}
+\end{tabularx}
+\end{table}

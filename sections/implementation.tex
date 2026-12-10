@@ -1,0 +1,18 @@
+\section{Implementation}\label{sec:impl}
+
+The gateway runs on a quad-core ARM Cortex-A53 module at 1.2~GHz with 1~GB of RAM and 8~GB of eMMC storage. The operating system is a Yocto-based Linux image with the PREEMPT\_RT patch set. All gateway services are written in C++17, except the device management agent, which is supplied by the operator.
+
+\subsection{Process Structure}
+
+The gateway consists of five processes: the hardware access service, the ingest service, the rule engine, the aggregator and uplink service, and a supervisor. Only the hardware access service runs as root, because it needs direct access to the field bus controller; all other services run under dedicated unprivileged accounts, which satisfies SR-21. The ring buffer is a shared memory segment created by the ingest service and mapped read-only by its consumers.
+
+The supervisor implements the watchdog required by SR-16. Each service sends a heartbeat over a Unix domain socket every 500~ms. If the ingest service misses four heartbeats, the supervisor restarts it. Because the ring buffer lives in shared memory owned by the supervisor, a restarted ingest service resumes writing at the next free slot and the consumers do not need to resynchronise.
+
+\subsection{Configuration and Security}
+
+Rules and channel settings are delivered by the operator's device management service as signed JSON documents (SR-23). The supervisor verifies the signature, writes the change to the audit log (SR-22), and passes the new configuration to the rule engine, which performs the pointer swap described in Section~\ref{sec:design}. The firmware image is verified by the bootloader against the operator's release key before the kernel starts (SR-20). The uplink uses TLS~1.3 with mutual authentication, with the client certificate stored in the module's secure element (SR-19).
+
+\subsection{Observability}
+
+Each service exports counters for samples processed, samples dropped, queue depth and processing time. The supervisor collects these every 10~s and publishes a health message every 60~s, which satisfies SR-24. The same counters feed the test harness during the evaluation, so the numbers in Section~\ref{sec:eval} are taken from exactly the telemetry that operators will see in production, for example the counter \texttt{gw\_ingest\_rin\-gbuffer\_high\-water\_mark\_samples\_total}.
+

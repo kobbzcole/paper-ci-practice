@@ -1,0 +1,54 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{reqspec}
+\usepackage{hyperref}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.08em b}\kern-.05em\TeX}}
+
+\begin{document}
+
+\title{Requirements-Driven Design and Verification of a Low-Latency Industrial Sensor Gateway}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+}
+
+\maketitle
+
+\begin{abstract}
+Industrial monitoring gateways sit between field sensors and cloud analytics, and they are usually specified with a long list of timing, reliability and security requirements that are checked informally, late, or not at all. This paper reports the design and verification of a gateway for a vibration, thermal and pressure monitoring deployment that was built directly against a 24-item system requirements specification. Each requirement is tagged in the design, linked to a verification activity, and reported in a traceability table generated from the same source. On a quad-core ARM Cortex-A53 platform, the gateway sustains 9.8k messages per second from 256 sensors, keeps 99th-percentile end-to-end latency at 11.4 ms against a 20 ms limit, and stays below its 400 MB memory ceiling during a 72-hour soak test. We describe which design decisions were driven by which requirements, where the specification had to be renegotiated, and what the traceability process cost and saved.
+\end{abstract}
+
+\begin{IEEEkeywords}
+industrial IoT, edge gateway, requirements traceability, real-time systems, verification
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/requirements}
+\input{sections/design}
+\input{sections/implementation}
+\input{sections/evaluation}
+\input{sections/traceability}
+\input{sections/discussion}
+\input{sections/related}
+\input{sections/conclusion}
+
+\input{sections/references}
+
+\end{document}

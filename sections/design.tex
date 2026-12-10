@@ -1,0 +1,45 @@
+\section{Gateway Design}\label{sec:design}
+
+Fig.~\ref{fig:arch} shows the overall architecture. Sensors connect through a field bus adapter that supports CAN and RS-485. Samples pass through an ingest stage that timestamps them and writes them into a lock-free ring buffer. Two consumers read from the buffer: a rule engine that evaluates alarm rules on every sample, and an aggregator that builds one-second summary windows for the uplink. The uplink publishes both alarms and aggregates to the operator's MQTT broker over TLS.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/architecture.pdf}
+\caption{Gateway architecture. Samples flow from the field bus adapter into a timestamped ring buffer, which feeds the rule engine and the aggregator independently. Only the uplink stage depends on network availability.}
+\label{fig:arch}
+\end{figure*}
+
+The central design principle is that nothing on the alarm path depends on anything outside the gateway. This follows directly from SR-4, which requires local alarms to be raised within 100~ms regardless of uplink state. In an earlier prototype the rule engine ran in the cloud and the gateway only forwarded raw data; that design failed SR-4 every time the cellular link degraded, and it is the main reason the current architecture exists.
+
+\subsection{Meeting \protect\reqtag{lat} with Core Isolation}
+
+The latency budget of SR-3 is 20~ms at the 99th percentile from acquisition to publication. Profiling the first prototype showed a median of 14~ms but a long tail, with occasional delays above 60~ms. Almost all of the tail came from the ingest thread being preempted by unrelated system activity, mainly log rotation and the device management agent.
+
+We therefore isolate two of the four cores from the general-purpose scheduler at boot, pin the ingest thread to one of them, and pin the rule engine to the other. The aggregator, the uplink and all housekeeping processes share the remaining two cores. With this split, the ingest thread is never preempted by anything other than hardware interrupts, which we also steer away from the isolated cores. The effect on the latency distribution is shown in Section~\ref{sec:eval}.
+
+A second, smaller source of latency was the uplink itself. Publishing every aggregate as a separate MQTT message cost roughly 0.8~ms per message in TLS record overhead. Batching up to 32 aggregates per message, with a maximum batching delay of 2~ms, reduced this cost by more than half without putting the 20~ms budget at risk.
+
+\subsection{Timestamping for \reqtag{ts}}
+
+SR-2 requires 50~\textmu s timestamp accuracy. Timestamps taken in user space after a read from the field bus driver were found to be up to 300~\textmu s late under load, because the driver delivers samples in bursts. We moved timestamping into the driver's interrupt handler, using the hardware timer that is disciplined by the PTP daemon. The ingest stage now receives each sample together with its acquisition time, and never needs to read the clock itself.
+
+\subsection{Rule Engine and Alarm Path}
+
+The rule engine implements the alarm pipeline shown in Fig.~\ref{fig:pipeline}. Each sample is first validated against the sensor's physical range. Invalid samples are dropped and counted, as SR-9 requires, and never reach the classifier. Valid samples are classified against the active threshold and rate-of-change rules (SR-7, SR-8), and a per-rule debounce counter implements SR-10. Notifications are de-duplicated in a 60~s window per rule and channel (SR-12).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/alarm_pipeline.pdf}
+\caption{Stages of the alarm pipeline inside the rule engine.}
+\label{fig:pipeline}
+\end{figure}
+
+Rules are stored in an immutable table. Reloading rules under SR-11 builds a new table in the background and swaps a single pointer between samples, so the acquisition path never waits for configuration changes. The previous table is freed only after the rule engine has acknowledged the swap.
+
+\subsection{Buffering for \reqtag{buf} and \reqtag{pwr}}
+
+During an uplink outage, aggregates are written to a bounded on-disk queue on the eMMC storage. At the nominal rate of 256 one-second aggregates per second, 30 minutes of data needs about 140~MB, and we reserve 256~MB. The queue is replayed in order when the uplink returns. To meet SR-14, the ring buffer is flushed to a small battery-backed region every second, so at most the last second of data is lost on a power cut, well inside the 5~s limit.
+
+\subsection{Overload Behaviour}
+
+SR-18 asks for graceful degradation. When the ring buffer is more than 80\% full, the aggregator stops producing thermal and pressure summaries and only forwards vibration data and alarms. Above 95\%, it also halves the vibration aggregation rate. The rule engine is never throttled, because dropping alarm evaluation would violate SR-4 and SR-7 at exactly the moment they matter most.

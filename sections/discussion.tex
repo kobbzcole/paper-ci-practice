@@ -1,0 +1,13 @@
+\section{Discussion}\label{sec:disc}
+
+\subsection{What Traceability Cost}
+
+Maintaining the requirement tags added an estimated 4\% to the documentation effort over the project. Most of that was spent at the start, when the SRS was rewritten so that every requirement had a single measurable limit. Several original requirements combined two conditions in one sentence, for example latency and jitter, which made them impossible to verify with a single test. Splitting them increased the number of requirements from 19 to 24, but made every one of them testable.
+
+\subsection{What Traceability Saved}
+
+The clearest benefit came during the three renegotiations described in Section~\ref{sec:trace}. Because every design decision cited the requirements it served, we could show the operator exactly which parts of the design would change if a requirement changed. For SR-3, this made it clear that meeting the original 10~ms limit would require replacing the hardware platform, while relaxing it to 20~ms required no change at all. The operator accepted the relaxation within a week.
+
+\subsection{Limitations}
+
+All measurements were taken on a test bench with simulated sensors. Although the simulator reproduces the field bus timing closely, it does not reproduce electrical noise or the cable faults seen in a real plant. A three-month field trial is planned at the operator's site and will repeat the latency, alarm and soak tests under real conditions. The traceability approach also relies on authors citing requirements consistently; it detects missing citations only for requirements that are never mentioned at all, not for design decisions that should have cited a requirement but did not.

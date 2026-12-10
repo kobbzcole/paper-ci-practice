@@ -1,0 +1,41 @@
+\section{System Requirements}\label{sec:reqs}
+
+The SRS was written jointly with the plant's maintenance engineering group and the operator's IT security team. It contains 24 requirements in four groups. Each requirement has a stable identifier of the form SR-$n$, a short title, and a verification method. Requirements are stated with ``shall'' and numeric limits wherever possible, following the guidance in \cite{ieee29148}. The full text of each requirement is reproduced below because several design decisions in Section~\ref{sec:design} depend on its exact wording.
+
+\subsection{Timing and Sampling}
+
+\req{rate}{Sampling rate}{The gateway shall sample each vibration channel at 1~kHz and each thermal and pressure channel at 10~Hz, with no more than one dropped sample per channel per hour.}
+\req{ts}{Timestamp accuracy}{Every sample shall carry a timestamp that is accurate to within 50~\textmu s of the gateway reference clock at the moment of acquisition.}
+\req{lat}{End-to-end latency}{The 99th-percentile latency from acquisition to publication on the uplink broker shall not exceed 20~ms under the nominal load of 256 sensors.}
+\req{alarm}{Alarm latency}{A local alarm shall be raised within 100~ms of the sample that violates an alarm rule, independent of uplink state.}
+\req{jit}{Publication jitter}{The standard deviation of the publication interval for any 10~Hz channel shall not exceed 2~ms.}
+\req{ptp}{Clock synchronisation}{The gateway reference clock shall remain within 100~\textmu s of the plant grandmaster clock while the network is available.}
+
+\subsection{Data Handling and Rules}
+
+\req{thr}{Threshold rules}{The gateway shall evaluate configurable upper and lower threshold rules on every sample of every channel.}
+\req{roc}{Rate-of-change rules}{The gateway shall evaluate rate-of-change rules over configurable windows between 10~ms and 10~s.}
+\req{inv}{Invalid samples}{Samples outside the physical range of the sensor shall be discarded, counted, and reported in the health telemetry; they shall never trigger an alarm.}
+\req{deb}{Alarm debounce}{An alarm shall only be raised when its condition holds for a configurable number of consecutive samples, with a default of three.}
+\req{reload}{Rule reload}{Rule configuration shall be reloadable without restarting the acquisition path and without losing samples.}
+\req{dedup}{Alarm de-duplication}{Repeated alarms for the same rule and channel within 60~s shall be merged into a single notification with a repeat count.}
+
+\subsection{Reliability and Resources}
+
+\req{buf}{Uplink outage buffering}{The gateway shall buffer at least 30 minutes of aggregated data during an uplink outage and forward it in order once the uplink returns.}
+\req{pwr}{Power-loss behaviour}{On loss of power, no more than the last 5~s of acquired data shall be lost.}
+\req{mem}{Memory ceiling}{Resident memory of all gateway processes combined shall stay below 400~MB under nominal load.}
+\req{wd}{Watchdog recovery}{If the acquisition process stops responding, it shall be restarted within 5~s and acquisition shall resume automatically.}
+\req{soak}{Soak stability}{The gateway shall run for 72 hours under nominal load without restart, memory growth above 10\%, or violation of SR-3.}
+\req{degr}{Graceful degradation}{Under overload, the gateway shall shed aggregated thermal and pressure data before vibration data and before alarms.}
+
+\subsection{Security and Operations}
+
+\req{tls}{Uplink encryption}{All uplink traffic shall use TLS~1.3 with mutual certificate authentication.}
+\req{fw}{Signed firmware}{The gateway shall only boot firmware images signed with the operator's release key.}
+\req{priv}{Least privilege}{No gateway process except the hardware access service shall run with root privileges.}
+\req{audit}{Audit log}{Configuration changes and operator logins shall be written to an append-only audit log retained for 90 days.}
+\req{cfg}{Remote configuration}{Rules and channel settings shall be configurable remotely through the operator's device management service.}
+\req{health}{Health telemetry}{The gateway shall publish CPU, memory, buffer occupancy and dropped-sample counters at least once per minute.}
+
+Requirements SR-3, SR-15 and SR-17 were the hardest to meet and are discussed in most detail below. SR-6 depends on plant infrastructure outside our control and was verified only partly, as described in Section~\ref{sec:eval}.

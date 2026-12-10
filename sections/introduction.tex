@@ -1,0 +1,17 @@
+\section{Introduction}
+
+Condition monitoring in process plants depends on a chain that starts at a sensor bolted to a pump housing and ends in an analytics service that may be hundreds of kilometres away. The device in the middle of that chain, the edge gateway, is responsible for sampling, timestamping, filtering and forwarding data, and increasingly for raising local alarms when the uplink is slow or unavailable \cite{shi2016edge,boyes2018iiot}. Because a missed or late alarm can mean an unplanned shutdown, gateways are normally procured against a written requirements specification with explicit numeric limits on latency, jitter, memory use and recovery time.
+
+In practice, the link between those limits and the delivered system is often weak. Requirements are written by one team, the gateway is built by another, and verification is performed at the end of the project against whatever test equipment is available. When a requirement fails late, the usual response is either to relax the requirement or to add hardware. Both are expensive, and neither leaves a clear record of why the original number was chosen or what changed \cite{gotel1994analysis,cleland2012traceability}.
+
+This paper describes a gateway that was designed the other way round. We started from a 24-item system requirements specification (SRS) agreed with the plant operator, tagged every requirement with a stable identifier, and required every design decision and every test to cite the identifiers it addressed. The traceability table in Section~\ref{sec:trace} is generated from the same source files as the rest of this paper, so it cannot drift from the text.
+
+The contributions of this paper are as follows:
+\begin{itemize}
+\item a gateway architecture for mixed-rate industrial sensors that meets a 20~ms end-to-end latency requirement at the 99th percentile on a low-cost ARM platform;
+\item a description of which requirements drove which design decisions, including three requirements that had to be renegotiated and the evidence used to do so;
+\item a lightweight traceability approach in which requirements, design text and verification results share one source, and an assessment of what it cost and saved;
+\item measured results for latency, throughput, memory stability and recovery time, each linked to the requirement it verifies.
+\end{itemize}
+
+The remainder of the paper is organised as follows. Section~\ref{sec:reqs} lists the requirements. Section~\ref{sec:design} presents the architecture and the decisions behind it, and Section~\ref{sec:impl} covers implementation details. Section~\ref{sec:eval} reports the evaluation, Section~\ref{sec:trace} the traceability results, and Section~\ref{sec:disc} discusses lessons learned. Related work and conclusions follow.

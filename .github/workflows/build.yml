@@ -1,63 +1,29 @@
-name
-:
-Build paper
-on
-:
-push
-:
-pull_request
-:
-jobs
-:
-build
-:
-runs-on
-:
-ubuntu-latest
-steps
-:
--
-uses
-:
-actions/checkout@v4
--
-name
-:
-Install LaTeX
-run
-:
-|
-sudo apt-get update
-sudo apt-get install -y latexmk texlive-latex-extra texlive-science texlive-fonts-recommended
--
-name
-:
-Build PDF
-run
-:
-latexmk -pdf -interaction=nonstopmode -halt-on-error conference_101719.tex
--
-name
-:
-Fail on any warning
-run
-:
-if grep -q "LaTeX Warning" conference_101719.log; then echo "Warnings found"; exit 1; fi
--
-name
-:
-Upload PDF
-if
-:
-always()
-uses
-:
-actions/upload-artifact@v4
-with
-:
-name
-:
-paper
-path
-:
-conference_101719.pdf
+name: Build paper
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk texlive-latex-extra texlive-science texlive-fonts-recommended
+
+      - name: Build PDF
+        run: latexmk -pdf -interaction=nonstopmode -halt-on-error conference_101719.tex
+
+      - name: Fail on any warning
+        run: if grep -q "LaTeX Warning" conference_101719.log; then echo "Warnings found"; exit 1; fi
+
+      - name: Upload PDF
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper
+          path: conference_101719.pdf

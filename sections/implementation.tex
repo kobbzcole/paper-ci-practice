@@ -14,5 +14,5 @@ Rules and channel settings are delivered by the operator's device management ser
 
 \subsection{Observability}
 
-Each service exports counters for samples processed, samples dropped, queue depth and processing time. The supervisor collects these every 10~s and publishes a health message every 60~s, which satisfies SR-24. The same counters feed the test harness during the evaluation, so the numbers in Section~\ref{sec:eval} are taken from exactly the telemetry that operators will see in production, for example the counter \texttt{gw\_ingest\_rin\-gbuffer\_high\-water\_mark\_samples\_total}.
+Each service exports counters for samples processed, samples dropped, queue depth and processing time. The supervisor collects these every 10~s and publishes a health message every 60~s, which satisfies SR-24. The same counters feed the test harness during the evaluation, so the numbers in Section~\ref{sec:eval} are taken from exactly the telemetry that operators will see in production, for example the counter \texttt{gw\_ingest\_ringbuffer\_highwater\_mark\_samples\_total}.
 

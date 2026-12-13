@@ -41,8 +41,7 @@
 % ---------------------------------------------------------------
 \def\reqspec@rows{}
 \def\reqspec@record#1{%
-  \xdef\reqspec@rows{\reqspec@rows\thereq & #1 & \thesection \\}%
-  \g@addto@macro\reqspec@rows{\thereq & #1 & \thesection \\}}
+    \xdef\reqspec@rows{\reqspec@rows\thereq & #1 & \thesection \\}}
 
 \newcommand{\reqtracetable}{%
   \begin{tabular}{lll}
